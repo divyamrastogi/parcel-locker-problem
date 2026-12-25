@@ -69,3 +69,21 @@ test('a throwing listener and unsubscribe do not break the others', (t) => {
   assert.equal(b.process({ type: 'collect', code: a.code, at: 2 }).ok, true);
   assert.deepEqual(seen, ['b']);
 });
+
+test('sweep does not put a faulty locker back into service', () => {
+  const b = createLockerBank([{ id: 'S1', size: 'S' }]);
+  b.process({ type: 'deposit', parcelId: 'a', size: 'S', at: 0 });
+  b.process({ type: 'fault', lockerId: 'S1' });
+  b.process({ type: 'sweep', at: 8 * DAY });
+  assert.equal(b.process({ type: 'deposit', parcelId: 'b', size: 'S', at: 8 * DAY }).ok, false);
+});
+
+test('a moved parcel goes to the smallest locker that fits', () => {
+  const b = createLockerBank([
+    { id: 'L1', size: 'L' },
+    { id: 'S1', size: 'S' },
+    { id: 'S2', size: 'S' },
+  ]);
+  b.process({ type: 'deposit', parcelId: 'a', size: 'S', at: 0 });
+  assert.equal(b.process({ type: 'fault', lockerId: 'S1' }).movedTo, 'S2');
+});
