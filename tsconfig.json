@@ -8,5 +8,6 @@
     "erasableSyntaxOnly": true,
     "types": ["node"]
   },
-  "include": ["starter/**/*.ts", "solution/**/*.ts"]
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules"]
 }
